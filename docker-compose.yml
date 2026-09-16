@@ -4,17 +4,29 @@ services:
 
   js-sms-worker:
     build: .
-    container_name: js-sms-worker 
+    container_name: js-sms-worker
     command: node src/worker.js
+    environment:
+      SMPP_HOST: ${SMPP_HOST}
+      SMPP_PORT: ${SMPP_PORT}
+      SMPP_SYSTEM_ID: ${SMPP_SYSTEM_ID}
+      SMPP_PASSWORD: ${SMPP_PASSWORD}
+      SMPP_SOURCE_ADDR: ${SMPP_SOURCE_ADDR}
     networks:
       - dokploy-network
 
   js-sms-worker-api:
     build: .
-    container_name: js-sms-worker-api 
+    container_name: js-sms-worker-api
     expose:
       - "3000"
     command: node src/server.js
+    environment:
+      SMPP_HOST: ${SMPP_HOST}
+      SMPP_PORT: ${SMPP_PORT}
+      SMPP_SYSTEM_ID: ${SMPP_SYSTEM_ID}
+      SMPP_PASSWORD: ${SMPP_PASSWORD}
+      SMPP_SOURCE_ADDR: ${SMPP_SOURCE_ADDR}
     networks:
       - dokploy-network
 
