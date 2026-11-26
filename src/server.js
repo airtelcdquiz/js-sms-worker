@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const smsQueue = require("./smsQueue");
+const smsLog = require("./smsLog");
 
 const { createBullBoard } = require("@bull-board/api");
 const { BullAdapter } = require("@bull-board/api/bullAdapter");
@@ -63,6 +64,24 @@ app.post("/send-sms", async (req, res) => {
   );
 
   res.json({ status: "queued", jobId: job.id });
+});
+
+/**
+ * Journal des SMS (réseau interne uniquement ; lu par l'API du dashboard).
+ * ?phone=&status=(submitted|delivered|rejected|undelivered|failed|failures)&kind=(otp|message|bulk)&limit=&before=
+ */
+app.get("/logs", async (req, res) => {
+  try {
+    const { phone, status, kind, limit, before } = req.query;
+    const [page, stats] = await Promise.all([
+      smsLog.list({ phone: phone ? String(phone).replace(/\D/g, "") : "", status, kind, limit, before }),
+      smsLog.stats(24),
+    ]);
+    res.json({ ...page, stats });
+  } catch (err) {
+    console.error("GET /logs :", err.message);
+    res.status(500).json({ error: "Journal SMS indisponible" });
+  }
 });
 
 /**

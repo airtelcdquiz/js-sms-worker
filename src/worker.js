@@ -9,11 +9,11 @@ smsQueue.process(5, async (job, done) => {
   try {
     if (meta.type == 'bulk-message') {
       const { phoneNumber, messages } = job.data;
-      await sendMultipleSMS(phoneNumber, messages);
+      await sendMultipleSMS(phoneNumber, messages, { job_id: job.id });
       done();
     } else if (meta.type == 'message') {
       const { phoneNumber, message } = job.data; 
-      await sendSMS(phoneNumber, message);
+      await sendSMS(phoneNumber, message, { job_id: job.id });
       done();
     }
   } catch (error) {
